@@ -68,7 +68,7 @@
   - _Korekta:_ Jeśli model przeucza się na pojedynczych słowach, podniesiemy `min_df` do 2 lub 3 i ograniczymy liczbę cech.
 - **Rzeczywisty zysk z 4 cech strukturalnych (szczególnie surowej długości `char_length`):** Choć średnio spam jest dłuższy, najdłuższy pojedynczy mail w `train.csv` (20 076 znaków) to akurat ham.
   - _Sprawdzenie:_ Test ablacyjny (model z samym TF-IDF vs TF-IDF + cechy strukturalne).
-  - _Korekta:_ Zastosowanie logarytmu długości $\log(1 + \text{char\_length})$ lub odrzucenie cechy, która nie poprawia wyniku.
+  - _Korekta:_ Zastosowanie logarytmu długości `log(1 + char_length)` lub odrzucenie cechy, która nie poprawia wyniku.
 - **Dostosowanie progu decyzyjnego prawdopodobieństwa (domyślnie `0.50`):**
   - _Sprawdzenie:_ Analiza liczby błędów FP i FN przy różnych progach na zbiorze walidacyjnym.
   - _Korekta:_ Jeśli przy progu `0.50` pojawiają się fałszywe alarmy ($FP > 0$, czyli ham wpada do spamu), podniesiemy próg decyzyjny (np. do `0.70`), kosztem nieco niższego Recall, aby chronić prawidłową pocztę.
