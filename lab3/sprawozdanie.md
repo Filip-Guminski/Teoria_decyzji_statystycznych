@@ -34,9 +34,9 @@ Przy analizie pracy wyszły pewne niepewności, które trzeba było przetestowa�
 
 ### Wygenerowane pliki i artefakty
 
-- **Projekt i dokumentacja:** `README.md`, `plan.md`, `requirements.txt`
-- **Zapisane artefakty modelu:** `model_pipeline.joblib`, `metadata.json`
-- **Wyniki:** `predictions.csv`, `metrics.json`, `errors.csv`, `experiments_cv.json`
+- **Projekt i dokumentacja:** `https://github.com/Filip-Guminski/Teoria_decyzji_statystycznych/blob/main/lab3/README.md`, `https://github.com/Filip-Guminski/Teoria_decyzji_statystycznych/blob/main/lab3/plan.md`, `https://github.com/Filip-Guminski/Teoria_decyzji_statystycznych/blob/main/lab3/requirements.txt`
+- **Zapisane artefakty modelu:** `https://github.com/Filip-Guminski/Teoria_decyzji_statystycznych/blob/main/lab3/artifacts/model_pipeline.joblib`, `https://github.com/Filip-Guminski/Teoria_decyzji_statystycznych/blob/main/lab3/artifacts/metadata.json`
+- **Wyniki:** `https://github.com/Filip-Guminski/Teoria_decyzji_statystycznych/blob/main/lab3/results/predictions.csv`, `https://github.com/Filip-Guminski/Teoria_decyzji_statystycznych/blob/main/lab3/results/metrics.json`, `https://github.com/Filip-Guminski/Teoria_decyzji_statystycznych/blob/main/lab3/results/errors.csv`, `https://github.com/Filip-Guminski/Teoria_decyzji_statystycznych/blob/main/lab3/results/experiments_cv.json`
 
 ### Wyniki ewaluacji (`validation.csv` — próg `0.50`, 60 wiadomości)
 
