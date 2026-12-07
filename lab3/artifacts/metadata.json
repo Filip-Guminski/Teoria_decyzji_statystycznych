@@ -1,0 +1,41 @@
+{
+  "threshold": 0.5,
+  "include_structural": true,
+  "use_log_length": false,
+  "max_char_length": null,
+  "tfidf_params": {
+    "lowercase": true,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "sublinear_tf": false
+  },
+  "logreg_params": {
+    "C": 1.0,
+    "solver": "lbfgs",
+    "max_iter": 1000,
+    "random_state": 2026
+  },
+  "structural_features": [
+    "upper_ratio",
+    "char_length",
+    "has_html",
+    "is_reply"
+  ],
+  "vocab_size": 7130,
+  "total_features": 7134,
+  "train_rows": 180,
+  "train_class_counts": {
+    "ham": 120,
+    "spam": 60
+  },
+  "library_versions": {
+    "scikit-learn": "1.8.0",
+    "numpy": "2.1.3",
+    "pandas": "3.1.2",
+    "joblib": "1.5.3"
+  },
+  "trained_at_utc": "2026-12-07T16:34:19.188438+00:00"
+}

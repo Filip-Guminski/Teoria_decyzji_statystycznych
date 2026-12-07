@@ -1,0 +1,2 @@
+message_id,true_label,predicted_label,spam_probability,error_type,shared_thread_with_train,subject
+017f0817d4c92951,spam,ham,0.438901,FN,False,Subject: Newsletter Coach'Invest - Septembre 2002

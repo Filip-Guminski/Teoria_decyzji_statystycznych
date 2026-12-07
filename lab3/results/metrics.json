@@ -1,0 +1,145 @@
+{
+  "threshold": 0.5,
+  "metrics": {
+    "total": 60,
+    "confusion_matrix": {
+      "tn": 40,
+      "fp": 0,
+      "fn": 1,
+      "tp": 19
+    },
+    "precision": 1.0,
+    "recall": 0.95,
+    "f1": 0.9743589743589743,
+    "accuracy": 0.9833333333333333
+  },
+  "thread_analysis": {
+    "shared_thread_count": 5,
+    "shared_thread_errors": 0,
+    "non_shared_thread_count": 55,
+    "non_shared_thread_errors": 1
+  },
+  "threshold_diagnostics_validation": [
+    {
+      "threshold": 0.3,
+      "fp": 10,
+      "fn": 0,
+      "tp": 20,
+      "tn": 30,
+      "precision": 0.6667,
+      "recall": 1.0,
+      "f1": 0.8
+    },
+    {
+      "threshold": 0.4,
+      "fp": 2,
+      "fn": 0,
+      "tp": 20,
+      "tn": 38,
+      "precision": 0.9091,
+      "recall": 1.0,
+      "f1": 0.9524
+    },
+    {
+      "threshold": 0.5,
+      "fp": 0,
+      "fn": 1,
+      "tp": 19,
+      "tn": 40,
+      "precision": 1.0,
+      "recall": 0.95,
+      "f1": 0.9744
+    },
+    {
+      "threshold": 0.55,
+      "fp": 0,
+      "fn": 2,
+      "tp": 18,
+      "tn": 40,
+      "precision": 1.0,
+      "recall": 0.9,
+      "f1": 0.9474
+    },
+    {
+      "threshold": 0.6,
+      "fp": 0,
+      "fn": 8,
+      "tp": 12,
+      "tn": 40,
+      "precision": 1.0,
+      "recall": 0.6,
+      "f1": 0.75
+    },
+    {
+      "threshold": 0.65,
+      "fp": 0,
+      "fn": 14,
+      "tp": 6,
+      "tn": 40,
+      "precision": 1.0,
+      "recall": 0.3,
+      "f1": 0.4615
+    },
+    {
+      "threshold": 0.7,
+      "fp": 0,
+      "fn": 15,
+      "tp": 5,
+      "tn": 40,
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1": 0.4
+    },
+    {
+      "threshold": 0.75,
+      "fp": 0,
+      "fn": 18,
+      "tp": 2,
+      "tn": 40,
+      "precision": 1.0,
+      "recall": 0.1,
+      "f1": 0.1818
+    }
+  ],
+  "model_metadata": {
+    "threshold": 0.5,
+    "include_structural": true,
+    "use_log_length": false,
+    "max_char_length": null,
+    "tfidf_params": {
+      "lowercase": true,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "min_df": 2,
+      "sublinear_tf": false
+    },
+    "logreg_params": {
+      "C": 1.0,
+      "solver": "lbfgs",
+      "max_iter": 1000,
+      "random_state": 2026
+    },
+    "structural_features": [
+      "upper_ratio",
+      "char_length",
+      "has_html",
+      "is_reply"
+    ],
+    "vocab_size": 7130,
+    "total_features": 7134,
+    "train_rows": 180,
+    "train_class_counts": {
+      "ham": 120,
+      "spam": 60
+    },
+    "library_versions": {
+      "scikit-learn": "1.8.0",
+      "numpy": "2.1.3",
+      "pandas": "3.1.2",
+      "joblib": "1.5.3"
+    },
+    "trained_at_utc": "2026-12-07T16:34:19.188438+00:00"
+  }
+}
