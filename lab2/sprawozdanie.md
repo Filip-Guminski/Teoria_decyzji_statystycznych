@@ -1,6 +1,7 @@
 # LINK DO REPOZYTORIUM: https://github.com/Filip-Guminski/Teoria_decyzji_statystycznych/tree/main
 
 > **Antigravity · Gemini 4 Argon · Medium**
+> **Antigravity · Gemini 4 Neon · Medium**
 
 ## 1. Cel i zakres
 
@@ -8,6 +9,8 @@
 - Zwraca przewidywaną kategorię (`spam` lub `ham`) oraz prawdopodobieństwo bycia spamem $[0,1]$.
 - Służy do wykrywania wiadomości e-mail, które są spamem.
 - Zachowujemy oryginalny, warstwowy podział danych `data/train.csv` wyłącznie do uczenia oraz `data/validation.csv` wyłącznie do końcowej oceny.
+- Prototyp działa lokalnie, bez podłączenia do skrzynki oraz bez usuwania wiadomości.
+- Zbiór jest historycznym podzbiorem dydaktycznym z 2003 roku.
 
 ---
 
@@ -28,47 +31,47 @@
 - **Co reprezentacja zachowuje, a co traci:** Zachowuje kluczowe słownictwo, lokalne pary słów oraz styl/strukturę maila (CAPS, długość, HTML, odpowiedź `Re:`), natomiast pomija pełną składnię całych zdań oraz synonimy spoza słownika treningowego.
 - **Wybór modelu i porównanie z alternatywą:**
   - **Wybrany model:** Regresja Logistyczna z regularyzacją L2.
-  - **Dlaczego:** Dobrze radzi sobie z wysokowymiarową, rzadką macierzą TF-IDF przy małej liczbie przykładów (180 maili), naturalnie łączy cechy TF-IDF z ciągłymi cechami strukturalnymi (`upper_ratio`, `char_length`), optymalizuje wagi wszystkich cech wspólnie (nie dubluje wpływu skorelowanych słów i bigramów) oraz zwraca dobrze skalibrowane prawdopodobieństwa pozwalające regulować próg ostrożności.
+  - **Dlaczego:** Dobrze radzi sobie z wysokowymiarową, rzadką macierzą TF-IDF przy małej liczbie przykładów (180 maili), naturalnie łączy cechy TF-IDF z ciągłymi cechami strukturalnymi (`upper_ratio`, `char_length`), optymalizuje wagi wszystkich cech wspólnie (nie dubluje wpływu skorelowanych słów i bigramów) oraz zwraca dobrze skalibrowane prawdopodobieństwa pozwalające regulować próg ostrożności. Alternatywą byłby wielomianowy Naiwny Klasyfikator Bayesa. Problemem jest założenie o niezależności cech, tzn. traktuje każde słowo niezależnie od pozostałych. W rzeczywistości niektóre słowa często występują razem więc trzeba rozpatrywać je razem. W Regresji Logistycznej uwzględnione jest współwystępowanie słów.
 
 ---
 
-## 3. Kroki planu i ich zależności
+## 3. Etapy realizacji i powiązania między nimi
 
-- **Krok 1 – Wczytanie i rozdzielenie kolumn:** Oddzielenie `text` (wejście), `label` (etykieta 0/1) oraz `message_id` (identyfikator pomocniczy).
-- **Krok 2 – Dopasowanie reprezentacji wyłącznie na `train.csv`:**
-  - Wyliczenie 4 cech strukturalnych na surowym tekście `train.csv` i dopasowanie na nich parametrów skalowania.
-  - Zamiana tekstu `train.csv` na małe litery i dopasowanie słownika oraz wag rzadkości TF-IDF wyłącznie na 180 wiadomościach treningowych.
-  - Połączenie cech TF-IDF i przeskalowanych cech strukturalnych w macierz treningową $X_{\text{train}}$.
-- **Krok 3 – Uczenie modelu:** Wytrenowanie Regresji Logistycznej (L2) na macierzy $X_{\text{train}}$ oraz etykietach $y_{\text{train}}$.
-- **Krok 4 – Zapis artefaktów do późniejszego użycia:** Zachowanie na dysku: (a) dopasowanego słownika i wag IDF ekstraktora TF-IDF, (b) parametrów skalowania 4 cech strukturalnych, (c) wyuczonych wag modelu Regresji Logistycznej oraz (d) ustalonego progu decyzyjnego. (Są one niezbędne, by nową wiadomość bez etykiety przekształcić dokładnie do tej samej przestrzeni cech i sklasyfikować).
-- **Krok 5 – Przekształcenie `validation.csv` i predykcja:** Zastosowanie zapisanego w Kroku 2 słownika TF-IDF i skalera (bez ponownego uczenia!) na 60 wiadomościach z `validation.csv` → wygenerowanie prawdopodobieństw i przewidywanych etykiet przez model z Kroku 3.
-- **Krok 6 – Ocena i analiza błędów:** Porównanie przewidywanych etykiet z prawdziwymi etykietami `label` z `validation.csv` oraz sprawdzenie po `message_id`, na których wiadomościach model się pomylił.
-
----
-
-## 4. Planowana ocena
-
-- **Izolacja danych walidacyjnych:** Zbiór `validation.csv` nie bierze udziału ani w uczeniu wag modelu, ani w budowie słownika TF-IDF czy liczeniu statystyk skalowania (ochrona przed przeciekiem informacji — _data leakage_ — oraz przeuczeniem).
-- **Dlaczego samo Accuracy nie wystarczy:** Klasy są niezbalansowane w stosunku 2:1 (66,7% ham, 33,3% spam), więc model przewidujący zawsze ham uzyskałby 66,7% Accuracy przy zerowej użyteczności.
-- **Wybrane miary (dla klasy pozytywnej `1` = spam):**
-  - **Macierz pomyłek (Confusion Matrix):** Pokazuje dokładną liczbę sztuk dla 4 przypadków na 60 mailach walidacyjnych (TP, TN, FP, FN).
-  - **Precision (Precyzja = $\frac{TP}{TP + FP}$):** Pokazuje ochronę przed fałszywymi alarmami (FP — prawidłowy mail ham błędnie oznaczony jako spam). To najważniejszy wskaźnik bezpieczeństwa dla użytkownika, bo błąd FP grozi przeoczeniem ważnej korespondencji.
-  - **Recall (Czułość = $\frac{TP}{TP + FN}$):** Pokazuje, jaką część rzeczywistego spamu wyłapaliśmy, czyli mierzy problem przeoczonego spamu (FN — spam wpuszczony jako ham).
-  - **F1-score:** Średnia harmoniczna Precision i Recall, oceniająca łączny balans modelu.
+- **Krok 1 – Wczytanie danych i podział kolumn:** Wyodrębnienie kolumny `text` (dane wejściowe), `label` (etykieta klasy 0/1) oraz `message_id` (identyfikator służący do późniejszej analizy).
+- **Krok 2 – Budowa reprezentacji cech wyłącznie na zbiorze `train.csv`:**
+  - Obliczenie 4 cech strukturalnych na nieprzetworzonym tekście z `train.csv` i wyznaczenie na ich podstawie parametrów skalera.
+  - Sprowadzenie tekstu z `train.csv` do małych liter, a następnie utworzenie słownika i obliczenie wag IDF (TF-IDF) wyłącznie na 180 wiadomościach ze zbioru treningowego.
+  - Złączenie macierzy TF-IDF ze przeskalowanymi cechami strukturalnymi w jedną macierz treningową $X_{\text{train}}$.
+- **Krok 3 – Trenowanie klasyfikatora:** Dopasowanie modelu Regresji Logistycznej (z regularyzacją L2) do macierzy cech $X_{\text{train}}$ oraz wektora etykiet $y_{\text{train}}$.
+- **Krok 4 – Zapisanie artefaktów modelu:** Utrwalenie na dysku: (a) wyuczonego słownika i wag IDF ekstraktora TF-IDF, (b) parametrów skalowania 4 cech strukturalnych, (c) wag wytrenowanej Regresji Logistycznej oraz (d) przyjętego progu odcięcia. Elementy te pozwalają odwzorować dowolną nową, nieoznaczoną wiadomość w identycznej przestrzeni cech i dokonać jej klasyfikacji.
+- **Krok 5 – Transformacja `validation.csv` i predykcja:** Przetworzenie 60 wiadomości ze zbioru `validation.csv` przy użyciu zapisanego w Kroku 2 słownika TF-IDF oraz skalera (bez ponownego dopasowywania), a następnie obliczenie prawdopodobieństw i przypisanie etykiet modelem z Kroku 3.
+- **Krok 6 – Ewaluacja i inspekcja błędów:** Zestawienie predykcji modelu z rzeczywistymi wartościami `label` w zbiorze `validation.csv` oraz identyfikacja błędnie sklasyfikowanych wiadomości na podstawie `message_id`.
 
 ---
 
-## 5. Niewiadome i możliwe korekty
+## 4. Strategia ewaluacji
 
-- **Wpływ wspólnych wątków między `train.csv` a `validation.csv`:** W danych wykryliśmy 6 powtarzających się tematów wiadomości między zbiorami.
-  - _Sprawdzenie:_ Porównamy błędy modelu na mailach ze wspólnych wątków i spoza nich.
-  - _Korekta:_ Gdyby model działał dobrze tylko na znanych wątkach, wzmocnimy regularyzację L2 i odfiltrujemy rzadkie słowa specyficzne dla pojedynczych wątków.
-- **Wybór progu rzadkości słów (`min_df = 1` vs `min_df = 2` lub `3`) oraz zakresu n-gramów:** Przy tylko 60 mailach spam w `train.csv`, `min_df = 1` zachowuje rzadkie słowa spamowe, ale może wprowadzać szum (literówki, nazwiska).
-  - _Sprawdzenie:_ Porównanie w walidacji krzyżowej na `train.csv` słownika z `min_df = 1` vs `min_df = 2`.
-  - _Korekta:_ Jeśli model przeucza się na pojedynczych słowach, podniesiemy `min_df` do 2 lub 3 i ograniczymy liczbę cech.
-- **Rzeczywisty zysk z 4 cech strukturalnych (szczególnie surowej długości `char_length`):** Choć średnio spam jest dłuższy, najdłuższy pojedynczy mail w `train.csv` (20 076 znaków) to akurat ham.
-  - _Sprawdzenie:_ Test ablacyjny (model z samym TF-IDF vs TF-IDF + cechy strukturalne).
-  - _Korekta:_ Zastosowanie logarytmu długości `log(1 + char_length)` lub odrzucenie cechy, która nie poprawia wyniku.
-- **Dostosowanie progu decyzyjnego prawdopodobieństwa (domyślnie `0.50`):**
-  - _Sprawdzenie:_ Analiza liczby błędów FP i FN przy różnych progach na zbiorze walidacyjnym.
-  - _Korekta:_ Jeśli przy progu `0.50` pojawiają się fałszywe alarmy ($FP > 0$, czyli ham wpada do spamu), podniesiemy próg decyzyjny (np. do `0.70`), kosztem nieco niższego Recall, aby chronić prawidłową pocztę.
+- **Pełna separacja zbioru walidacyjnego:** Dane z `validation.csv` nie są wykorzystywane ani podczas trenowania wag modelu, ani przy tworzeniu słownika TF-IDF czy obliczaniu parametrów skalowania. Zapobiega to przeciekowi danych (_data leakage_) oraz nadmiernemu dopasowaniu do zbioru testowego.
+- **Niewystarczalność samej miary Accuracy:** Ze względu na nierówny rozkład klas w proporcji 2:1 (66,7% ham vs 33,3% spam), naiwny model przypisujący każdej wiadomości klasę ham osiągnąłby 66,7% skuteczności, pozostając całkowicie bezużytecznym.
+- **Wykorzystane metryki (przy założeniu, że klasą pozytywną `1` jest spam):**
+  - **Macierz pomyłek (Confusion Matrix):** Zestawia dokładne liczebności wszystkich 4 kategorii wyników dla 60 wiadomości walidacyjnych (TP, TN, FP, FN).
+  - **Precision (Precyzja = $\frac{TP}{TP + FP}$):** Określa skuteczność w unikaniu fałszywych alarmów (FP — pożądana wiadomość ham zaklasyfikowana jako spam). Jest to kluczowa metryka z perspektywy bezpieczeństwa użytkownika, ponieważ pomyłka FP wiąże się z ryzykiem utraty ważnego maila.
+  - **Recall (Czułość = $\frac{TP}{TP + FN}$):** Informuje, jaki odsetek całego faktycznego spamu został poprawnie wykryty, obrazując tym samym skalę przepuszczonego spamu (FN — spam oznaczony jako ham).
+  - **F1-score:** Średnia harmoniczna miar Precision i Recall, podsumowująca ogólny kompromis między precyzją a czułością modelu.
+
+---
+
+## 5. Obszary niepewności i potencjalne modyfikacje
+
+- **Obecność wspólnych wątków w `train.csv` i `validation.csv`:** Analiza danych ujawniła 6 powtarzających się tematów korespondencji występujących w obu zbiorach.
+  - _Weryfikacja:_ Porównanie skuteczności modelu osobno dla wiadomości należących do wspólnych wątków oraz dla wiadomości spoza nich.
+  - _Działanie korygujące:_ Jeśli model będzie osiągał wysokie wyniki wyłącznie na powtarzających się wątkach, zwiększymy siłę regularyzacji L2 oraz odfiltrujemy rzadkie słowa charakterystyczne tylko dla pojedynczych wątków.
+- **Dobór progu odcięcia rzadkich słów (`min_df = 1` vs `min_df = 2` lub `3`) i zakresu n-gramów:** Przy zaledwie 60 przykładach spamu w `train.csv` ustawienie `min_df = 1` pozwala zachować rzadkie słowa kluczowe dla spamu, ale niesie ryzyko wprowadzenia szumu (np. literówek czy nazw własnych).
+  - _Weryfikacja:_ Porównanie za pomocą walidacji krzyżowej na `train.csv` słowników zbudowanych dla `min_df = 1` oraz `min_df = 2`.
+  - _Działanie korygujące:_ W przypadku nadmiernego dopasowania do pojedynczych wyrazów zwiększymy parametr `min_df` do wartości 2 lub 3 i zredukujemy łączny wymiar przestrzeni cech.
+- **Faktyczna wartość predykcyjna 4 cech strukturalnych (w tym surowej długości `char_length`):** Mimo że statystycznie wiadomości spamowe są dłuższe, najobszerniejszy pojedynczy mail w `train.csv` (20 076 znaków) należy do klasy ham.
+  - _Weryfikacja:_ Przeprowadzenie testu ablacyjnego (porównanie samego TF-IDF z wariantem łączącym TF-IDF i cechy strukturalne).
+  - _Działanie korygujące:_ Zastosowanie transformacji logarytmicznej długości `log(1 + char_length)` lub usunięcie cech, które nie wnoszą poprawy jakości predykcji.
+- **Kalibracja progu decyzyjnego prawdopodobieństwa (domyślnie `0.50`):**
+  - _Weryfikacja:_ Ocena rozkładu błędów FP oraz FN dla różnych wartości progu odcięcia stosując walidację krzyżową na `train.csv`.
+  - _Działanie korygujące:_ Jeśli domyślny próg `0.50` wygeneruje fałszywe alarmy ($FP > 0$, czyli trafianie poprawnych maili do spamu), podwyższymy próg decyzyjny (np. do poziomu `0.70`), akceptując nieco niższy Recall w zamian za pełną ochronę pożądanej korespondencji.
